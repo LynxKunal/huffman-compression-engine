@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="800" height="400" fill="#ffffff"/>
+  <text x="400" y="28" text-anchor="middle" font-size="18" font-weight="600" fill="#0f172a">Huffman compression &amp; encryption engine: pipeline</text>
+
+  <!-- compress row -->
+  <text x="30" y="62" font-size="13" font-weight="600" fill="#2563eb">COMPRESS</text>
+  <g font-size="12" fill="#0f172a" text-anchor="middle">
+    <rect x="30"  y="72" width="110" height="56" rx="8" fill="#e2e8f0" stroke="#64748b"/><text x="85" y="97">Input file</text><text x="85" y="114" font-size="10" fill="#475569">64 KiB chunks</text>
+    <rect x="175" y="72" width="120" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="235" y="97">Pass 1: count</text><text x="235" y="114" font-size="10" fill="#475569">freq + CRC-32</text>
+    <rect x="330" y="72" width="130" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="395" y="97">MinHeap + tree</text><text x="395" y="114" font-size="10" fill="#475569">O(k log k), k ≤ 256</text>
+    <rect x="495" y="72" width="130" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="560" y="97">Canonical codes</text><text x="560" y="114" font-size="10" fill="#475569">lengths → codes</text>
+    <rect x="660" y="72" width="110" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="715" y="97">Pass 2: encode</text><text x="715" y="114" font-size="10" fill="#475569">BitWriter</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M140,100 L175,100"/><path d="M295,100 L330,100"/><path d="M460,100 L495,100"/><path d="M625,100 L660,100"/>
+  </g>
+
+  <!-- output chain -->
+  <g font-size="12" fill="#0f172a" text-anchor="middle">
+    <rect x="495" y="170" width="130" height="56" rx="8" fill="#fef9c3" stroke="#ca8a04"/><text x="560" y="195">CryptoHandler</text><text x="560" y="212" font-size="10" fill="#475569">XOR keystream (optional)</text>
+    <rect x="660" y="170" width="110" height="56" rx="8" fill="#e2e8f0" stroke="#64748b"/><text x="715" y="195">.huf file</text><text x="715" y="212" font-size="10" fill="#475569">header + payload</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M715,128 L715,148 L560,148 L560,170"/>
+    <path d="M625,198 L660,198"/>
+  </g>
+
+  <!-- decompress row -->
+  <text x="30" y="262" font-size="13" font-weight="600" fill="#16a34a">DECOMPRESS</text>
+  <g font-size="12" fill="#0f172a" text-anchor="middle">
+    <rect x="30"  y="272" width="110" height="56" rx="8" fill="#e2e8f0" stroke="#64748b"/><text x="85" y="297">.huf file</text><text x="85" y="314" font-size="10" fill="#475569">64 KiB chunks</text>
+    <rect x="175" y="272" width="120" height="56" rx="8" fill="#fef9c3" stroke="#ca8a04"/><text x="235" y="297">CryptoHandler</text><text x="235" y="314" font-size="10" fill="#475569">same key + salt</text>
+    <rect x="330" y="272" width="130" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="395" y="297">Parse + validate</text><text x="395" y="314" font-size="10" fill="#475569">Kraft check</text>
+    <rect x="495" y="272" width="130" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="560" y="297">Canonical decode</text><text x="560" y="314" font-size="10" fill="#475569">BitReader</text>
+    <rect x="660" y="272" width="110" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="715" y="297">Verify CRC-32</text><text x="715" y="314" font-size="10" fill="#475569">then keep output</text>
+  </g>
+  <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <path d="M140,300 L175,300"/><path d="M295,300 L330,300"/><path d="M460,300 L495,300"/><path d="M625,300 L660,300"/>
+  </g>
+
+  <text x="30" y="372" font-size="12" fill="#475569">Header (plaintext): magic "HFZ1", flags, salt. Encrypted region: size, CRC-32, (symbol, code length) table, payload.</text>
+</svg>
