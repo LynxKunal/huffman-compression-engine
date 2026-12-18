@@ -1,0 +1,41 @@
+Huffman coding: a short history and a short explanation
+
+In 1951 David Huffman was a graduate student at MIT taking a course on information theory.
+The instructor offered the class a choice: take the final exam, or solve an open problem
+and write a term paper about it. The open problem was how to find the most efficient
+binary code for a set of symbols whose frequencies are known. Huffman worked on it for
+weeks, was about to give up and start studying for the exam, and then realised that the
+trick was to build the code tree from the bottom up instead of from the top down.
+
+The idea is simple enough to describe in a few sentences. Count how often each symbol
+occurs. Put every symbol into a priority queue ordered by frequency. Then repeat the
+following step until only one item is left: remove the two items with the lowest
+frequencies, join them under a new parent whose frequency is the sum of the two, and put
+the parent back into the queue. The single item that remains is the root of a binary tree.
+Reading the path from the root to a leaf, writing 0 for a left branch and 1 for a right
+branch, gives the code word for that symbol.
+
+Because frequent symbols end up close to the root and rare symbols end up deep in the
+tree, frequent symbols receive short code words and rare symbols receive long ones. No code
+word is a prefix of another, so a stream of bits can be decoded without any separators:
+read bits until they match a code word, emit the symbol, and start again.
+
+For a file of n bytes that uses k distinct byte values, counting the frequencies takes
+O(n) time, building the tree with a binary heap takes O(k log k) time, and writing the
+encoded bits takes O(n) time again. The space needed for the tree is O(k). Since k can never
+be larger than 256 for byte data, the heap work is a small constant and the whole job is
+dominated by reading and writing the file.
+
+English text is a good example of data that Huffman coding handles well. The letters e, t,
+a, o, i and n appear very often, while q, x and z appear rarely, so the average code word is
+much shorter than the eight bits that each character normally occupies. Files that are
+already compressed, such as images in the JPEG format or archives, contain bytes that are
+almost uniformly distributed, and there is nothing left for Huffman coding to exploit. On
+such data the output can even be slightly larger than the input because of the header that
+stores the code lengths.
+
+Real compression programs usually combine Huffman coding with another step that removes
+repeated phrases first. The DEFLATE format used by gzip and zip, for example, replaces
+repeated strings with back references and then compresses the result with Huffman codes.
+Understanding the Huffman stage on its own is still worthwhile, because it shows in a very
+clear way how knowing the statistics of the data lets you spend fewer bits on it.
